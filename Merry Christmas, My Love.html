@@ -1,0 +1,450 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Merry Christmas, My Love</title>
+<meta name="claude:search" content="A Christmas gift page: a smoothly spinning 3D bouquet of blue flowers drawn on a canvas with falling snow and floating ASCII sparkles. It shows a sweet Christmas message and a secret note shown as 8-bit binary blocks that a decode button reveals as plain text. Dark background, sky, royal and periwinkle blue petals.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>
+:root{color-scheme:dark;--bg1:#0b1534;--bg2:#04060f;--ink:#e8f1ff;--dim:#8fa6d6;--sky:#4fb3ff;--royal:#2f5fff;--peri:#9aa8ff;--ice:#dff1ff;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+*,*::before,*::after{box-sizing:inherit}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+html,body{margin:0;min-height:100%}
+body{background:radial-gradient(ellipse at 50% 0%,var(--bg1),var(--bg2) 70%) fixed;background-color:#04060f;color:var(--ink);font-family:Georgia,"Times New Roman",serif;display:flex;justify-content:center}
+main{width:100%;max-width:640px;padding:20px 16px 36px;text-align:center}
+h1{font:700 clamp(1.15rem,5.2vw,1.9rem) ui-monospace,"Courier New",monospace;margin:.5em 0 .2em;letter-spacing:.06em;color:var(--sky);text-shadow:2px 2px 0 var(--royal),0 0 18px rgba(79,179,255,.6)}
+.sub{color:var(--dim);font:.8rem ui-monospace,Menlo,Consolas,monospace;letter-spacing:.3em;text-transform:uppercase}
+#msg{font-family:"Segoe Script","Bradley Hand","Snell Roundhand","Comic Sans MS",cursive;font-size:clamp(.95rem,3.6vw,1.1rem);line-height:1.85;margin:1rem auto 0;max-width:30em;color:#cfe3ff}
+.stage{position:relative;width:100%;margin:6px auto 0}
+canvas{position:relative;z-index:1;display:block;width:100%;height:auto;touch-action:pan-y;cursor:grab}
+.card{position:relative;margin:14px auto 0;padding:22px 14px 26px;border:2px solid rgba(79,179,255,.35);border-radius:3px;background:rgba(6,12,36,.7);box-shadow:5px 5px 0 rgba(47,95,255,.35)}
+@keyframes rise{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+@keyframes pop{0%{transform:scale(1.35);opacity:.3}100%{transform:scale(1);opacity:1}}
+@keyframes pulse{0%,100%{box-shadow:0 0 14px rgba(79,179,255,.35)}50%{box-shadow:0 0 28px rgba(79,179,255,.75)}}
+main>*{animation:rise .9s ease both}.stage{animation-delay:.15s}.card{animation-delay:.35s}
+.stage::before{content:"";position:absolute;inset:8% 6%;background:radial-gradient(closest-side,rgba(47,95,255,.3),transparent);filter:blur(12px)}
+.card h2{margin:0 0 1rem;font:italic 400 1.15rem "Segoe Script","Bradley Hand","Snell Roundhand","Comic Sans MS",cursive;color:var(--ice);text-shadow:0 0 14px rgba(79,179,255,.7)}
+#blocks{display:flex;flex-wrap:wrap;justify-content:center;gap:6px;min-height:2.6rem}
+.blk{display:inline-flex;align-items:center;justify-content:center;width:8.6ch;min-height:2.2rem;border:1px solid rgba(79,179,255,.28);border-radius:2px;background:rgba(79,179,255,.07);font:.78rem ui-monospace,Menlo,Consolas,monospace;color:var(--sky);text-shadow:0 0 8px rgba(79,179,255,.6);white-space:nowrap;transition:background .2s,border-color .2s,box-shadow .2s}
+.blk.scr{color:#fff;border-color:var(--sky);background:rgba(79,179,255,.24);box-shadow:0 0 12px rgba(79,179,255,.6)}
+.blk.chr{font-size:1.45rem;color:#fff;border-color:rgba(223,241,255,.85);background:rgba(79,179,255,.18);text-shadow:0 0 12px var(--sky);animation:pop .35s ease}
+.blk.sp{width:2ch;min-width:0;border:0;background:none;box-shadow:none;opacity:1}
+#bank{display:flex;flex-wrap:wrap;justify-content:center;gap:5px;margin-top:1.2rem}
+#bank[hidden]{display:none}
+#teto{position:absolute;left:0;bottom:0;z-index:2;width:clamp(96px,26%,150px);height:auto;aspect-ratio:2/3;pointer-events:none;cursor:default}
+#msg,.sign,.card h2,#plain,#fb,#bank::before{font-family:"Trebuchet MS","Segoe UI",system-ui,-apple-system,Roboto,sans-serif!important;font-style:normal!important}
+#plain{font-weight:700}
+#bank::before{content:"the letters:";width:100%;text-align:center;margin-bottom:.2rem;font:italic .95rem "Segoe Script","Bradley Hand","Snell Roundhand","Comic Sans MS",cursive;color:var(--peri)}
+#bank span{width:1.9rem;height:2.2rem;display:inline-flex;align-items:center;justify-content:center;border:1px solid rgba(154,168,255,.4);background:rgba(154,168,255,.08);color:var(--ice);font:700 1.05rem ui-monospace,Menlo,Consolas,monospace}
+#plain{min-height:0;margin:1rem 0 0;font:italic clamp(1.3rem,5.6vw,1.9rem)/1.3 "Segoe Script","Bradley Hand","Snell Roundhand","Comic Sans MS",cursive;color:#fff;text-shadow:0 0 18px var(--sky),0 0 40px rgba(47,95,255,.7);opacity:0;transform:translateY(8px);transition:opacity .8s,transform .8s}
+#plain.on{opacity:1;transform:none}
+@keyframes shake{0%,100%{transform:none}20%{transform:translateX(-7px)}40%{transform:translateX(7px)}60%{transform:translateX(-5px)}80%{transform:translateX(5px)}}
+#guess{width:100%;max-width:26rem;margin-top:1.1rem;padding:.65rem .8rem;background:none;border:0;border-bottom:2px solid rgba(79,179,255,.5);border-radius:0;color:#fff;font:1rem ui-monospace,Menlo,Consolas,monospace;text-align:center;outline:none}
+#guess:focus{border-bottom-color:var(--sky);box-shadow:0 8px 14px -10px rgba(79,179,255,.8)}
+#guess.shake{animation:shake .4s}
+#fb{min-height:1.6em;margin-top:.6rem;font:italic 1rem "Segoe Script","Bradley Hand","Snell Roundhand","Comic Sans MS",cursive;color:var(--peri)}
+#fb.bad{color:#ff8fa3}
+#giveup{margin-top:.9rem;padding:0;border:0;background:none;box-shadow:none;font:.8rem ui-monospace,Menlo,Consolas,monospace;letter-spacing:0;color:var(--dim);text-decoration:underline}
+#giveup:hover{background:none;color:var(--ice)}#giveup:active{transform:none;box-shadow:none}
+button{margin-top:1.3rem;padding:.4rem .6rem;font:700 1.25rem ui-monospace,Menlo,Consolas,monospace;letter-spacing:.08em;color:var(--sky);background:none;border:0;border-radius:0;cursor:pointer;text-shadow:0 0 12px rgba(79,179,255,.8);transition:color .2s,opacity .2s}
+button::before{content:"> "}
+button::after{content:"_";animation:blink 1s steps(1) infinite}
+@keyframes blink{50%{opacity:0}}
+#giveup::before,#giveup::after{content:none}
+button:hover{color:#fff;text-shadow:0 0 16px var(--sky),0 0 30px rgba(47,95,255,.8)}button:active{transform:translateX(2px)}button:disabled{opacity:.5;cursor:default}button:disabled::after{animation:none}
+.sign{margin-top:1.6rem;font:italic 1.1rem "Segoe Script","Bradley Hand","Snell Roundhand","Comic Sans MS",cursive;color:var(--ice)}
+</style>
+</head>
+<body>
+<main>
+  <h1 id="title"></h1>
+  <p id="msg"></p>
+  <div class="stage"><canvas id="cv" aria-label="A spinning bouquet of blue flowers"></canvas><canvas id="teto" aria-label="a pixel girl with red-pink drill twin tails dancing and making a heart"></canvas></div>
+  <section class="card">
+    <h2 id="state">something i wanted to tell you. think you can guess it?</h2>
+    <div id="blocks" aria-hidden="true"></div>
+    <div id="bank" aria-label="the letters in the message"></div>
+    <p id="plain" aria-live="polite"></p>
+    <div id="guessrow"><input id="guess" type="text" placeholder="what does it say?" autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="120"><div id="fb" aria-live="polite"></div></div>
+    <button id="toggle" type="button">decode</button>
+    <div><button id="giveup" type="button" hidden>i give up, show me</button></div>
+    <div class="sign" id="sign"></div>
+  </section>
+</main>
+<script>
+// ====== EDIT THESE ======
+const FROM = "me";   // how you sign off
+const MESSAGE = "merry christmas, baby. real flowers die in a week so i made you some that won’t. no water, no sunlight, just a bunch of 1s and 0s i spent way too long on. i hope you like them. there’s something hidden in the zeros below, press decode.";
+const SECRET = "i love you more than i say";
+const TITLE = "flowers that won’t die";
+const LOVE_TEXT = "I love you Natisha Candace Barnwell"; // orbits the bouquet
+// ========================
+
+document.addEventListener("DOMContentLoaded", function () {
+  var $ = function (id) { return document.getElementById(id); };
+  $("title").textContent = TITLE;
+  $("msg").textContent = MESSAGE;
+  $("sign").textContent = "xo, " + FROM;
+  document.title = TITLE;
+
+  /* ---------- Binary decoder ---------- */
+  var chars = Array.from(SECRET), enc = new TextEncoder();
+  var bin = chars.map(function (ch) {
+    return Array.from(enc.encode(ch)).map(function (b) { return b.toString(2).padStart(8, "0"); }).join(" ");
+  });
+  var wrap = $("blocks"), btn = $("toggle"), plain = $("plain"), stateEl = $("state");
+  var decoded = false, busy = false;
+  var spans = chars.map(function (c, i) {
+    var s = document.createElement("span"); s.className = "blk"; s.textContent = bin[i]; wrap.appendChild(s); return s;
+  });
+  var bank = $("bank"), letters = chars.filter(function (c) { return /\S/.test(c); }).map(function (c) { return c.toLowerCase(); });
+  var bseed = 11; function brnd() { bseed = (bseed * 16807) % 2147483647; return bseed / 2147483647; }
+  for (var bq = letters.length - 1; bq > 0; bq--) { var bz = Math.floor(brnd() * (bq + 1)), bt = letters[bq]; letters[bq] = letters[bz]; letters[bz] = bt; }
+  letters.forEach(function (l) { var e = document.createElement("span"); e.textContent = l; bank.appendChild(e); });
+  function setBlock(i, asChar) {
+    var s = spans[i], c = chars[i], gap = c === " ";
+    s.textContent = (asChar || gap) ? (gap ? "\u00a0" : c) : bin[i];
+    s.classList.toggle("chr", asChar && !gap);
+    s.classList.toggle("sp", gap);
+  }
+  function scramble(i, toChar, done) {
+    if (chars[i] === " ") { setBlock(i, toChar); done(); return; }
+    var n = 0, s = spans[i]; s.classList.add("scr");
+    var iv = setInterval(function () {
+      n++;
+      if (n >= 9) { clearInterval(iv); s.classList.remove("scr"); setBlock(i, toChar); done(); return; }
+      var t = ""; for (var k = 0; k < 8; k++) t += Math.random() < 0.5 ? "0" : "1";
+      s.textContent = t; s.classList.remove("chr");
+    }, 45);
+  }
+  var guessEl = $("guess"), fb = $("fb"), gu = $("giveup"), solved = false, tries = 0;
+  var known = chars.map(function (c) { return c === " "; });
+  known.forEach(function (k, i) { if (k) setBlock(i, true); });
+  var WORDS = SECRET.trim().split(/\s+/);
+  function norm(s) { return s.toLowerCase().replace(/[^a-z0-9 ]/g, "").replace(/\s+/g, " ").trim(); }
+  function solve() { solved = true; $("guessrow").hidden = true; $("bank").hidden = true; gu.hidden = true; run(); }
+  gu.addEventListener("click", function () { if (!busy) solve(); });
+  guessEl.addEventListener("keydown", function (e) { if (e.key === "Enter") btn.click(); });
+  btn.addEventListener("click", function () {
+    if (busy) return;
+    if (!decoded && !solved) {
+      var gv = norm(guessEl.value);
+      if (!gv) { fb.className = ""; fb.textContent = "type your guess first"; return; }
+      if (gv === norm(SECRET)) { fb.textContent = ""; solve(); return; }
+      tries++; fb.className = "bad";
+      var h = tries >= 6 ? " hint: " + WORDS.length + " words, starts with \u201c" + WORDS[0].toLowerCase() + "\u201d" : tries >= 3 ? " hint: it starts with \u201c" + SECRET.trim()[0].toLowerCase() + "\u201d" : "";
+      var gl = guessEl.value.toLowerCase();
+      chars.forEach(function (c, i) { if (!known[i] && gl[i] === c.toLowerCase()) { known[i] = true; setBlock(i, true); } });
+      var kc = known.filter(function (k, i) { return k && chars[i] !== " "; }).length, tot = chars.filter(function (c) { return c !== " "; }).length;
+      fb.textContent = (tries < 3 ? "nope, that\u2019s not it." : "still wrong.") + " " + kc + " of " + tot + " letters in the right spot." + h;
+      if (tries >= 8) gu.hidden = false;
+      guessEl.classList.remove("shake"); void guessEl.offsetWidth; guessEl.classList.add("shake");
+      return;
+    }
+    run();
+  });
+  function run() {
+    busy = true; btn.disabled = true;
+    var toChar = !decoded, left = chars.length;
+    if (!toChar) { plain.classList.remove("on"); }
+    chars.forEach(function (_, i) {
+      setTimeout(function () {
+        scramble(i, toChar, function () {
+          if (--left === 0) {
+            decoded = toChar; busy = false; btn.disabled = false;
+            btn.textContent = decoded ? "encode" : "decode";
+            stateEl.textContent = decoded ? "ok here it is" : "something i wanted to tell you";
+            plain.textContent = decoded ? SECRET : "";
+            if (decoded) plain.classList.add("on");
+          }
+        });
+      }, i * 70);
+    });
+  }
+
+  /* ---------- binary dancer ---------- */
+  (function () {
+    var tc = $("teto"), tx = tc.getContext("2d");
+    var GX = 24, GY = 36;
+    var oc = document.createElement("canvas"); oc.width = GX; oc.height = GY;
+    var g = oc.getContext("2d", { willReadFrequently: true });
+    var HAIR = "#e8506a", HAIR2 = "#b02d48", SKIN = "#ffd9c4", DRESS = "#8c93ad", LIGHT = "#d6daf0", RED = "#ff5a7a", EYE = "#8a4a9a";
+    function ell(x, y, rx, ry, c) { g.fillStyle = c; g.beginPath(); g.ellipse(x, y, rx, ry, 0, 0, 6.2832); g.fill(); }
+    function rect(x, y, w, h, c) { g.fillStyle = c; g.fillRect(Math.round(x), Math.round(y), w, h); }
+    function line(x1, y1, x2, y2, w, c) { g.strokeStyle = c; g.lineWidth = w; g.lineCap = "round"; g.beginPath(); g.moveTo(x1, y1); g.lineTo(x2, y2); g.stroke(); }
+    function heart(cx, cy, s, c) { g.fillStyle = c; g.beginPath(); g.moveTo(cx, cy + 3 * s); g.bezierCurveTo(cx - 5 * s, cy - 0.5 * s, cx - 3 * s, cy - 4 * s, cx, cy - 1.5 * s); g.bezierCurveTo(cx + 3 * s, cy - 4 * s, cx + 5 * s, cy - 0.5 * s, cx, cy + 3 * s); g.fill(); }
+    function scene(t) {
+      g.clearRect(0, 0, GX, GY);
+      var cyc = t % 5, hp = cyc > 2 && cyc < 4.6, by = Math.floor(t * 4) % 2, sw = Math.sin(t * 5);
+      for (var sd2 = -1; sd2 <= 1; sd2 += 2) for (var i = 0; i < 8; i++) {
+        ell(12 + sd2 * (7.2 + i * 0.25) + sd2 * sw * 0.35 * i, 14 + by + i * 2.4, 2.5 - i * 0.22, 1.6, i % 2 ? HAIR2 : HAIR);
+      }
+      g.fillStyle = DRESS; g.beginPath(); g.moveTo(9, 22 + by); g.lineTo(15, 22 + by); g.lineTo(18, 30 + by); g.lineTo(6, 30 + by); g.closePath(); g.fill();
+      for (var pl = 7; pl <= 17; pl += 2) rect(pl, 28 + by, 1, 2, LIGHT);
+      rect(11, 22 + by, 2, 1, LIGHT); rect(11, 23 + by, 2, 3, RED);
+      rect(9, 31 + by, 2, 3 - by, SKIN); rect(13, 31 + by, 2, 3 - by, SKIN);
+      rect(8, 34, 3, 1, "#8a7ab0"); rect(13, 34, 3, 1, "#8a7ab0");
+      ell(12, 12 + by, 7, 6.4, HAIR);
+      ell(12, 15 + by, 5.3, 5.3, SKIN);
+      ell(12, 10.5 + by, 5.8, 2.8, HAIR);
+      rect(6, 12 + by, 2, 7, HAIR); rect(16, 12 + by, 2, 7, HAIR);
+      rect(9, 15 + by, 1, 2, EYE); rect(14, 15 + by, 1, 2, EYE); rect(11, 18 + by, 2, 1, RED);
+      var sh = Math.floor(t * 3) % 2;
+      var Lh = hp ? [6.5, 9] : (sh ? [4, 14] : [5, 28]), Rh = hp ? [17.5, 9] : (sh ? [19, 28] : [20, 14]);
+      line(9, 22.5 + by, Lh[0], Lh[1] + (hp ? 0 : by), 2.2, SKIN); line(15, 22.5 + by, Rh[0], Rh[1] + (hp ? 0 : by), 2.2, SKIN);
+      if (hp) {
+        heart(12, 4.5, 1.25 + 0.12 * Math.sin(t * 9), RED);
+        for (var k = 0; k < 3; k++) heart(12 + Math.sin(t * 2.5 + k * 2.1) * 9, 12 - ((t * 5 + k * 4.7) % 12), 0.42, "#ff9db8");
+      }
+    }
+    function paint() {
+      var w = tc.clientWidth || 112, d = Math.min(window.devicePixelRatio || 1, 2);
+      if (tc.width !== Math.round(w * d)) { tc.width = Math.round(w * d); tc.height = Math.round(w * 1.5 * d); }
+      tx.setTransform(d, 0, 0, d, 0, 0); tx.clearRect(0, 0, w, w * 1.5);
+      var t = performance.now() / 1000; scene(t);
+      var pd = g.getImageData(0, 0, GX, GY).data, cell = w / GX;
+      tx.font = "bold " + (cell * 1.3).toFixed(1) + "px ui-monospace,Menlo,Consolas,monospace"; tx.textAlign = "center"; tx.textBaseline = "middle";
+      for (var y = 0; y < GY; y++) for (var x = 0; x < GX; x++) {
+        var o = (y * GX + x) * 4; if (pd[o + 3] < 110) continue;
+        tx.fillStyle = "rgb(" + pd[o] + "," + pd[o + 1] + "," + pd[o + 2] + ")";
+        tx.fillText(((x * 7 + y * 13 + Math.floor(t * 4)) >> 1) & 1, (x + 0.5) * cell, (y + 0.5) * cell);
+      }
+    }
+    paint(); setInterval(paint, 83);
+  })();
+
+  /* ---------- 3D bouquet ---------- */
+  var cv = $("cv"), ctx = cv.getContext("2d"), LOVE = Array.from(LOVE_TEXT + "   <3   ");
+  var FONT = {};
+  ("A:01110,10001,10001,11111,10001,10001,10001;B:11110,10001,10001,11110,10001,10001,11110;C:01110,10001,10000,10000,10000,10001,01110;D:11110,10001,10001,10001,10001,10001,11110;E:11111,10000,10000,11110,10000,10000,11111;H:10001,10001,10001,11111,10001,10001,10001;I:01110,00100,00100,00100,00100,00100,01110;L:10000,10000,10000,10000,10000,10000,11111;N:10001,11001,10101,10011,10001,10001,10001;O:01110,10001,10001,10001,10001,10001,01110;R:11110,10001,10001,11110,10100,10010,10001;S:01111,10000,10000,01110,00001,00001,11110;T:11111,00100,00100,00100,00100,00100,00100;U:10001,10001,10001,10001,10001,10001,01110;V:10001,10001,10001,10001,10001,01010,00100;W:10001,10001,10001,10101,10101,10101,01010;Y:10001,10001,01010,00100,00100,00100,00100;<:00010,00100,01000,10000,01000,00100,00010;3:11110,00001,00001,01110,00001,00001,11110").split(";").forEach(function (s) { var p = s.split(":"); FONT[p[0]] = p[1].split(","); });
+  var V = {
+    add: function (a, b) { return [a[0] + b[0], a[1] + b[1], a[2] + b[2]]; },
+    mul: function (a, s) { return [a[0] * s, a[1] * s, a[2] * s]; },
+    dot: function (a, b) { return a[0] * b[0] + a[1] * b[1] + a[2] * b[2]; },
+    cross: function (a, b) { return [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]]; },
+    norm: function (a) { var l = Math.hypot(a[0], a[1], a[2]) || 1; return [a[0] / l, a[1] / l, a[2] / l]; }
+  };
+  var seed = 7; function rnd() { seed = (seed * 16807) % 2147483647; return seed / 2147483647; }
+  function lighter(c, a) { return c.map(function (v) { return v + (255 - v) * a; }); }
+  var BLUES = [[79, 179, 255], [47, 95, 255], [154, 168, 255], [205, 232, 255], [255, 255, 255], [90, 140, 255], [120, 200, 255], [70, 110, 235]];
+  var GREENS = [[46, 139, 87], [34, 115, 70], [60, 160, 100]];
+  var items = [];
+
+  function flower(c, n, r, col) {
+    var ref = Math.abs(n[1]) > 0.9 ? [1, 0, 0] : [0, 1, 0];
+    var u = V.norm(V.cross(n, ref)), v = V.cross(n, u);
+    var rings = [
+      { k: 12, len: 1, w: 0.42, cup: 0.4, lift: 0, c: col.map(function (v) { return v * 0.85; }), rot: 0 },
+      { k: 10, len: 0.8, w: 0.4, cup: 0.55, lift: 0.07, c: col, rot: 0.3 },
+      { k: 8, len: 0.58, w: 0.36, cup: 0.75, lift: 0.15, c: lighter(col, 0.3), rot: 0.7 },
+      { k: 6, len: 0.36, w: 0.32, cup: 0.9, lift: 0.24, c: lighter(col, 0.6), rot: 0.2 }
+    ];
+    rings.forEach(function (R) {
+      for (var i = 0; i < R.k; i++) {
+        var th = R.rot + i / R.k * 6.2832 + (rnd() - 0.5) * 0.35;
+        var d = V.add(V.mul(u, Math.cos(th)), V.mul(v, Math.sin(th)));
+        var s = V.cross(n, d), L = r * R.len * (0.82 + rnd() * 0.36), m = 7, left = [], right = [];
+        var base = V.add(c, V.mul(n, R.lift * r));
+        for (var j = 0; j <= m; j++) {
+          var t = j / m, w = R.w * L * Math.sin(Math.PI * (0.08 + 0.84 * t));
+          var p = V.add(base, V.add(V.mul(d, L * t), V.mul(n, R.cup * L * t * t * 0.6)));
+          left.push(V.add(p, V.mul(s, w))); right.push(V.add(p, V.mul(s, -w)));
+        }
+        var j2 = (i * 9) % 5 * 5 - 10;
+        items.push({ t: "p", pts: left.concat(right.reverse()), rgb: R.c.map(function (x) { return Math.max(0, Math.min(255, x + j2)); }), n: V.norm(V.add(n, V.mul(d, 0.5))) });
+      }
+    });
+    items.push({ t: "d", p: V.add(c, V.mul(n, 0.16 * r)), r: 0.09 * r, rgb: [255, 240, 190] });
+  }
+
+  // cone wrapping
+  function coneR(y) { return 0.08 + (y + 1.7) / 1.4 * 0.72; }
+  var N = 30, TOP = -0.3, BOT = -1.7;
+  for (var i = 0; i < N; i++) {
+    var a0 = i / N * 6.2832, a1 = (i + 1) / N * 6.2832, am = (a0 + a1) / 2;
+    var col = i % 2 ? [226, 236, 252] : [176, 192, 222];
+    var nrm = [Math.cos(am), 0.25, Math.sin(am)];
+    function ring(y, a, k) { var r = coneR(y) * (k || 1); return [r * Math.cos(a), y, r * Math.sin(a)]; }
+    items.push({ t: "p", pts: [ring(TOP, a0), ring(TOP, a1), ring(BOT, a1), ring(BOT, a0)], rgb: col, n: nrm, bias: 0.45, edge: true });
+    items.push({ t: "p", pts: [ring(-0.8, a0, 1.015), ring(-0.8, a1, 1.015), ring(-1.0, a1, 1.015), ring(-1.0, a0, 1.015)], rgb: [47, 95, 255], n: nrm, bias: 0.46 });
+  }
+  // bow on the front
+  (function () {
+    var z = -(coneR(-0.9) + 0.03), c = [0, -0.9, z], pts;
+    [-1, 1].forEach(function (sd) {
+      pts = [];
+      for (var k = 0; k < 14; k++) { var a = k / 14 * 6.2832; pts.push([sd * (0.15 + 0.14 * Math.cos(a)), -0.9 + 0.08 * Math.sin(a) + sd * 0.01 * Math.cos(a), z - 0.01]); }
+      items.push({ t: "p", pts: pts, rgb: [79, 179, 255], n: [0, 0, -1], bias: 0.6, edge: true });
+      items.push({ t: "l", a: c, b: [sd * 0.14, -1.2, z], w: 0.035, rgb: [79, 179, 255], bias: 0.6 });
+    });
+    items.push({ t: "d", p: c, r: 0.05, rgb: [223, 241, 255], bias: 0.65 });
+  })();
+
+  // flowers + stems
+  var DC = [0, -0.15, 0], NF = 24;
+  for (var f = 0; f < NF; f++) {
+    var ph = f === 0 ? 0 : 0.3 + (f - 1) / (NF - 1) * 1.05, th = f * 2.39996;
+    var dir = [Math.sin(ph) * Math.cos(th), Math.cos(ph), Math.sin(ph) * Math.sin(th)];
+    var head = V.add(DC, V.mul(dir, 1.02));
+    var sa = [(rnd() - 0.5) * 0.18, -0.4, (rnd() - 0.5) * 0.18], sb = V.add(head, V.mul(dir, -0.05));
+    var sm = V.add(V.mul(V.add(sa, sb), 0.5), [(rnd() - 0.5) * 0.25, 0, (rnd() - 0.5) * 0.25]);
+    items.push({ t: "l", a: sa, b: sm, w: 0.028, rgb: [52, 140, 90] });
+    items.push({ t: "l", a: sm, b: sb, w: 0.028, rgb: [52, 140, 90] });
+    flower(head, dir, 0.4 - ph * 0.05 + (rnd() - 0.5) * 0.1, BLUES[f % BLUES.length]);
+  }
+  // lower ring of flowers to fill the gaps near the cone
+  for (var lf = 0; lf < 12; lf++) {
+    var lph = 1.35 + (lf % 3) * 0.15, lth = lf * 0.5236 + (lf % 3) * 0.2;
+    var ldir = [Math.sin(lph) * Math.cos(lth), Math.cos(lph), Math.sin(lph) * Math.sin(lth)];
+    var lhead = V.add(DC, V.mul(ldir, 1.0));
+    items.push({ t: "l", a: [0, -0.4, 0], b: V.add(lhead, V.mul(ldir, -0.05)), w: 0.028, rgb: [52, 140, 90] });
+    flower(lhead, ldir, 0.34 + (rnd() - 0.5) * 0.08, BLUES[(lf * 3 + 1) % BLUES.length]);
+  }
+  // leaves
+  for (var q = 0; q < 26; q++) {
+    var tl = q * 2.399 + 0.3, el = 0.3 + ((q * 37) % 10) / 10 * 0.55, len = 0.95 + ((q * 13) % 7) / 18;
+    var out = [Math.cos(tl), 0, Math.sin(tl)];
+    var d = V.norm(V.add(V.mul(out, Math.cos(el)), [0, Math.sin(el), 0]));
+    var sd = V.norm(V.cross(out, [0, 1, 0])), bs = V.add(V.mul(out, 0.1), [0, -0.36, 0]);
+    var L = [], Rr = [], mid = [];
+    for (var j = 0; j <= 8; j++) {
+      var t = j / 8, w = 0.22 * Math.pow(Math.sin(Math.PI * (0.05 + 0.9 * t)), 0.9);
+      var p = V.add(V.add(bs, V.mul(d, len * t)), [0, -0.22 * t * t * len, 0]);
+      L.push(V.add(p, V.mul(sd, w))); Rr.push(V.add(p, V.mul(sd, -w))); mid.push(p);
+    }
+    items.push({ t: "p", pts: L.concat(Rr.reverse()), rgb: GREENS[q % 3], n: V.norm(V.cross(d, sd)), edge: true });
+    items.push({ t: "l", a: mid[0], b: mid[8], w: 0.012, rgb: [150, 215, 170] });
+  }
+  // baby's-breath sprigs
+  for (var sp = 0; sp < 34; sp++) {
+    var ps = 0.25 + rnd() * 1.15, ts = rnd() * 6.2832;
+    var dd = [Math.sin(ps) * Math.cos(ts), Math.cos(ps), Math.sin(ps) * Math.sin(ts)];
+    var end = V.add(DC, V.mul(dd, 1.3 + rnd() * 0.12));
+    items.push({ t: "l", a: [0, -0.4, 0], b: end, w: 0.012, rgb: [90, 170, 120] });
+    for (var tw = 0; tw < 3; tw++) {
+      var tp = V.add(end, [(rnd() - 0.5) * 0.22, (rnd() - 0.5) * 0.22, (rnd() - 0.5) * 0.22]);
+      items.push({ t: "l", a: end, b: tp, w: 0.008, rgb: [90, 170, 120] });
+      items.push({ t: "d", p: tp, r: 0.03, rgb: rnd() < 0.5 ? [255, 255, 255] : [205, 232, 255] });
+    }
+  }
+  // floating ascii dust
+  var GL = ".*+:'`", dust = [];
+  for (var g = 0; g < 70; g++) {
+    var gp = rnd() * 3.14, gt = rnd() * 6.2832, gr = 1.7 + rnd() * 0.9;
+    items.push({ t: "g", p: [gr * Math.sin(gp) * Math.cos(gt), gr * Math.cos(gp) * 0.9 - 0.1, gr * Math.sin(gp) * Math.sin(gt)], ch: GL[g % GL.length], ph: rnd() * 6, rgb: BLUES[g % BLUES.length] });
+  }
+
+  /* ---------- render ---------- */
+  var GW = 64, GH = 69, off = document.createElement("canvas"), og = off.getContext("2d", { willReadFrequently: true }), W = 300, H = 300, S = 100, dpr = 1, ang = 0.6, TILT = 0.24, D = 6, dragging = false, lastX = 0, flakes = [];
+  var LIGHT = V.norm([-0.35, 0.55, -0.75]);
+  function resize() {
+    dpr = Math.min(window.devicePixelRatio || 1, 2);
+    var w = cv.clientWidth || 320; W = w; H = Math.round(w * 1.08);
+    cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr);
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    GW = W < 420 ? 64 : 88; GH = Math.round(GW * 1.08); off.width = GW; off.height = GH;
+    S = Math.min(GH * 0.3, GW * 0.3);
+    flakes = []; for (var i = 0; i < 60; i++) flakes.push({ x: Math.random() * W, y: Math.random() * H, r: 0.6 + Math.random() * 1.8, v: 0.3 + Math.random() * 0.8, p: Math.random() * 6 });
+  }
+  function rgb(c, k) { return "rgb(" + Math.max(0, Math.min(255, c[0] * k | 0)) + "," + Math.max(0, Math.min(255, c[1] * k | 0)) + "," + Math.max(0, Math.min(255, c[2] * k | 0)) + ")"; }
+  function fog(z) { return Math.max(0.5, Math.min(1.15, 1.12 - (z - D) * 0.16)); }
+
+  function draw(ms) {
+    var time = ms / 1000;
+    if (!dragging) ang += 0.006;
+    ctx.clearRect(0, 0, W, H);
+    ctx.fillStyle = "#cfe6ff";
+    flakes.forEach(function (f) {
+      f.y += f.v; f.x += Math.sin(time + f.p) * 0.25; if (f.y > H + 4) { f.y = -4; f.x = Math.random() * W; }
+      ctx.globalAlpha = 0.25 + f.r * 0.2; ctx.beginPath(); ctx.arc(f.x, f.y, f.r, 0, 6.2832); ctx.fill();
+    });
+    ctx.globalAlpha = 1;
+    var main = ctx; ctx = og; ctx.clearRect(0, 0, GW, GH);
+    var cs = Math.cos(ang), sn = Math.sin(ang), ct = Math.cos(TILT), st = Math.sin(TILT), cx = GW / 2, cy = GH * 0.5;
+    function rot(p) { var x = p[0] * cs + p[2] * sn, z0 = -p[0] * sn + p[2] * cs; return [x, p[1] * ct + z0 * st, -p[1] * st + z0 * ct]; }
+    function proj(p) { var r = rot(p), z = r[2] + D, k = S * D / z; return [cx + r[0] * k, cy - (r[1] + 0.35) * k, z, k]; }
+    var list = [];
+    items.forEach(function (it) {
+      if (it.t === "p") {
+        var P = it.pts.map(proj), z = 0; P.forEach(function (q) { z += q[2]; }); z /= P.length;
+        var nr = rot(it.n); if (it.bias && nr[2] < 0) z -= it.bias;
+        list.push({ d: z, it: it, P: P, nr: nr });
+      } else if (it.t === "l") {
+        var A = proj(it.a), B = proj(it.b); list.push({ d: (A[2] + B[2]) / 2 - (it.bias || 0), it: it, P: [A, B] });
+      } else if (it.t === "d") {
+        var Q = proj(it.p); list.push({ d: Q[2] - (it.bias || 0), it: it, P: [Q] });
+      } else {
+        var gp2 = it.p.slice(); gp2[1] += Math.sin(time * 0.8 + it.ph) * 0.06;
+        var G = proj(gp2); list.push({ d: G[2], it: it, P: [G] });
+      }
+    });
+    list.sort(function (a, b) { return b.d - a.d; });
+    list.forEach(function (o) {
+      var it = o.it, f = fog(o.d);
+      if (it.t === "p") {
+        var k = (0.5 + 0.6 * Math.abs(V.dot(o.nr, LIGHT))) * f;
+        ctx.beginPath(); ctx.moveTo(o.P[0][0], o.P[0][1]);
+        for (var i = 1; i < o.P.length; i++) ctx.lineTo(o.P[i][0], o.P[i][1]);
+        ctx.closePath(); ctx.fillStyle = rgb(it.rgb, k); ctx.fill();
+        ctx.lineWidth = 0.6; ctx.strokeStyle = it.edge ? rgb(it.rgb, k * 0.7) : rgb(lighter(it.rgb, 0.5), k * 0.85); ctx.stroke();
+      } else if (it.t === "l") {
+        ctx.beginPath(); ctx.moveTo(o.P[0][0], o.P[0][1]); ctx.lineTo(o.P[1][0], o.P[1][1]);
+        ctx.lineWidth = Math.max(1.1, it.w * (o.P[0][3] + o.P[1][3]) / 2); ctx.lineCap = "round"; ctx.strokeStyle = rgb(it.rgb, f * 0.9); ctx.stroke();
+      } else if (it.t === "d") {
+        ctx.beginPath(); ctx.arc(o.P[0][0], o.P[0][1], Math.max(0.8, it.r * o.P[0][3]), 0, 6.2832); ctx.fillStyle = rgb(it.rgb, f); ctx.fill();
+      } else {
+        ctx.fillStyle = rgb(lighter(it.rgb, 0.3), 1); ctx.globalAlpha = f > 0.8 ? 1 : 0.5;
+        ctx.fillRect(Math.round(o.P[0][0]), Math.round(o.P[0][1]), 1, 1); ctx.globalAlpha = 1;
+      }
+    });
+    ctx = main;
+    var SM = Math.min(H * 0.3, W * 0.3), LV = [];
+    for (var li = 0; li < LOVE.length; li++) {
+      var la = li / LOVE.length * 6.2832 + time * 0.25;
+      var lp = [1.62 * Math.cos(la), 0.15 + 0.3 * Math.sin(la * 2 + time * 0.9), 1.62 * Math.sin(la)];
+      var lr = rot(lp), lz = lr[2] + D, lk = SM * D / lz;
+      LV.push({ i: li, ch: LOVE[li], x: W / 2 + lr[0] * lk, y: H * 0.5 - (lr[1] + 0.35) * lk, z: lz, k: lk });
+    }
+    function paintLetters(front) {
+      ctx.textAlign = "center"; ctx.textBaseline = "middle";
+      LV.forEach(function (l) {
+        if ((l.z < D) !== front || l.ch === " ") return;
+        var g = FONT[l.ch.toUpperCase()]; if (!g) return;
+        var cell = l.k * 0.046;
+        ctx.font = "bold " + (cell * 1.25).toFixed(1) + "px ui-monospace,Menlo,Consolas,monospace";
+        ctx.globalAlpha = Math.max(0.3, Math.min(1, 1.3 - (l.z - D) * 0.3));
+        ctx.fillStyle = front ? "hsl(" + (205 + 25 * Math.sin(time * 1.5 + l.i * 0.4)) + ",100%," + (84 + 10 * Math.sin(time * 2 + l.i * 0.7)) + "%)" : "#8fb4ff";
+        for (var gr = 0; gr < 7; gr++) for (var gc = 0; gc < 5; gc++) {
+          if (g[gr][gc] !== "1") continue;
+          var gb = ((gc * 3 + gr * 5 + l.i) & 1) ^ ((((time * 2) | 0) + gc + gr + l.i) % 11 === 0 ? 1 : 0);
+          ctx.fillText(gb, l.x + (gc - 2) * cell, l.y + (gr - 3) * cell);
+        }
+      });
+      ctx.shadowBlur = 0; ctx.globalAlpha = 1;
+    }
+    paintLetters(false);
+    var id = og.getImageData(0, 0, GW, GH).data, cw = W / GW, chh = H / GH;
+    ctx.font = "bold " + (cw * 1.3).toFixed(1) + "px ui-monospace,Menlo,Consolas,monospace";
+    ctx.textAlign = "center"; ctx.textBaseline = "middle";
+    for (var yy = 0; yy < GH; yy++) for (var xx = 0; xx < GW; xx++) {
+      var oi = (yy * GW + xx) * 4; if (id[oi + 3] < 90) continue;
+      ctx.fillStyle = "rgb(" + id[oi] + "," + id[oi + 1] + "," + id[oi + 2] + ")";
+      var bit = (((xx * 31 + yy * 17 + xx * yy) >> 1) & 1) ^ ((((time * 2) | 0) + xx * 3 + yy) % 13 === 0 ? 1 : 0);
+      ctx.fillText(bit, (xx + 0.5) * cw, (yy + 0.5) * chh);
+    }
+    paintLetters(true);
+    requestAnimationFrame(draw);
+  }
+
+  cv.addEventListener("pointerdown", function (e) { dragging = true; lastX = e.clientX; try { cv.setPointerCapture(e.pointerId); } catch (_) {} cv.style.cursor = "grabbing"; });
+  cv.addEventListener("pointermove", function (e) { if (dragging) { ang += (e.clientX - lastX) * 0.012; lastX = e.clientX; } });
+  function endDrag() { dragging = false; cv.style.cursor = "grab"; }
+  cv.addEventListener("pointerup", endDrag); cv.addEventListener("pointercancel", endDrag);
+  window.addEventListener("resize", resize);
+  resize();
+  requestAnimationFrame(draw);
+});
+</script>
+</body>
+</html>
